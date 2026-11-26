@@ -3,11 +3,12 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
 import sys
 import secrets
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, parse_qs
 
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -17,16 +18,21 @@ from server.replays import ReplayRepository, ReplayService, ConflictError, Queue
 from server.subtitles import parse_replay
 from server.summarizers import GenerationError
 from server.ai_settings import AISettings
+from server.speech import LocalSpeech, MAX_WAV_BYTES, SpeechUnavailable
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BODY = 2 * 1024 * 1024
 
 
-def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings=None):
+def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings=None, speech=None):
     connector_key = secrets.token_hex(16)
     service = replay_service or ReplayService(ReplayRepository(repository))
     settings = ai_settings or AISettings(Path(repository.path).with_name('ai-config.json'), service)
     replays = service.repository
+    speech = speech or LocalSpeech()
+    index = dist / 'index.html'
+    entry = re.search(r'src="(/assets/[^"]+\.js)"', index.read_text(encoding='utf-8')) if index.is_file() else None
+    build = entry[1] if entry else ''
     class Handler(BaseHTTPRequestHandler):
         server_version = 'KejiLocal/0.3'
         replay_service = service
@@ -58,7 +64,7 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
         def get_response(self):
             path = urlsplit(self.path).path
             if path == '/api/health':
-                return self.json_response(200, {'status': 'ok', 'mode': 'local-single-user'})
+                return self.json_response(200, {'status': 'ok', 'mode': 'local-single-user', 'build': build, 'pid': os.getpid()})
             if path.startswith('/api/') and self.headers.get('Host','') not in {f'{h}:{self.server.server_port}' for h in ('127.0.0.1','localhost')}:
                 return self.json_response(403, {'error':'只允许本机域名访问'})
             if path == '/api/connector':
@@ -69,11 +75,24 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
             if path == '/api/catalog':
                 return self.json_response(200, dict(repository.catalog(), tasks=replays.tasks(), replays=replays.list()))
             if path == '/api/capabilities':
-                return self.json_response(200, service.capabilities())
+                return self.json_response(200, dict(service.capabilities(), audioTranscription=speech.status()['ready']))
+            if path == '/api/speech':
+                return self.json_response(200, speech.status())
             if path == '/api/settings/ai':
                 return self.json_response(200, settings.status())
             if path == '/api/replays':
                 return self.json_response(200, {'replays': replays.list()})
+            match = re.fullmatch(r'/api/replays/([a-f0-9]{24})/frames/(f[0-9]{5})', path)
+            if match:
+                image = replays.frame(*match.groups())
+                self.send_response(200)
+                self.send_header('Content-Type', 'image/jpeg')
+                self.send_header('Content-Length', str(len(image)))
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                self.end_headers()
+                self.wfile.write(image)
+                return
             match = re.fullmatch(r'/api/replays/([a-f0-9]{24})', path)
             if match:
                 return self.json_response(200, replays.get(match[1]))
@@ -101,12 +120,13 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
             self.send_response(200)
             self.send_header('Content-Type', mimetypes.guess_type(target.name)[0] or 'application/octet-stream')
             self.send_header('Content-Length', str(len(body)))
+            if target.name == 'index.html':
+                self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.end_headers()
             self.wfile.write(body)
 
-        def read_body(self, extension=False, maximum=MAX_BODY):
-            # JSON-only writes plus exact loopback origins prevent cross-site form writes.
+        def read_payload(self, content_type, maximum, extension=False):
             allowed = {f'http://{host}:{port}' for host in ('localhost', '127.0.0.1')
                        for port in (5173, self.server.server_port)}
             host = self.headers.get('Host', '')
@@ -119,21 +139,39 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
                     raise ValidationError('连接码无效，请从当前课迹页面重新复制')
             if not extension and origin and origin not in allowed:
                 raise ValidationError('不允许此来源写入')
-            if self.headers.get_content_type() != 'application/json':
-                raise ValidationError('请使用 application/json')
+            if self.headers.get_content_type() != content_type:
+                raise ValidationError('请使用 ' + content_type)
             try:
                 length = int(self.headers.get('Content-Length', '0'))
                 if not 0 < length <= maximum:
                     raise ValueError()
-                return json.loads(self.rfile.read(length).decode('utf-8'))
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise ValueError()
+                return raw
+            except ValueError:
+                raise ValidationError('请求体不完整或超过允许大小') from None
+
+        def read_body(self, extension=False, maximum=MAX_BODY):
+            raw = self.read_payload('application/json', maximum, extension)
+            try:
+                return json.loads(raw.decode('utf-8'))
             except (ValueError, UnicodeDecodeError):
                 raise ValidationError('JSON格式无效或请求体超过允许大小')
 
         def do_POST(self):
             try:
                 endpoint = urlsplit(self.path).path
+                if endpoint == '/api/speech/transcribe':
+                    raw = self.read_payload('audio/wav', MAX_WAV_BYTES)
+                    language = parse_qs(urlsplit(self.path).query).get('language', ['auto'])[0]
+                    return self.json_response(200, {'cues': speech.transcribe(raw, language)})
+                attach = re.fullmatch(r'/api/replays/([a-f0-9]{24})/captions', endpoint)
                 body = self.read_body(extension=endpoint == '/api/blackboard/imports',
-                                      maximum=32 * 1024 * 1024 if endpoint in ('/api/replays', '/api/replays/preview') else MAX_BODY)
+                                      maximum=32 * 1024 * 1024 if attach or endpoint in ('/api/replays', '/api/replays/preview') else MAX_BODY)
+                if attach:
+                    result = replays.attach_captions(attach[1], body)
+                    return self.json_response(200 if result['duplicate'] else 201, result)
                 if endpoint == '/api/settings/ai':
                     return self.json_response(200, settings.update(body))
                 if endpoint in ('/api/settings/ai/test', '/api/settings/ai/models'):
@@ -147,12 +185,15 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
                 if endpoint == '/api/replays':
                     result = replays.import_replay(body)
                     return self.json_response(200 if result['duplicate'] else 201, result)
+                if endpoint == '/api/replays/merge':
+                    result = replays.merge(body)
+                    return self.json_response(200 if result['duplicate'] else 201, result)
                 match = re.fullmatch(r'/api/replays/([a-f0-9]{24})/(jobs|tasks)', endpoint)
                 if match:
                     if not isinstance(body, dict):
                         raise ValidationError('请求必须是 JSON 对象')
                     if match[2] == 'jobs':
-                        return self.json_response(202, service.submit(match[1], body.get('provider', 'local')))
+                        return self.json_response(202, service.submit(match[1], body.get('provider', 'local'), body.get('modalities')))
                     return self.json_response(200, replays.confirm_task(match[1], body))
                 if endpoint not in ('/api/imports', '/api/blackboard/imports'):
                     return self.json_response(404, {'error': '接口不存在'})
@@ -167,6 +208,8 @@ def handler_for(repository, dist=ROOT / 'dist', replay_service=None, ai_settings
                 return self.json_response(404, {'error': str(error).strip("'")})
             except QueueFullError as error:
                 return self.json_response(429, {'error': str(error)})
+            except SpeechUnavailable as error:
+                return self.json_response(503, {'error': str(error)})
             except ConflictError as error:
                 return self.json_response(409, {'error': str(error)})
             except GenerationError as error:

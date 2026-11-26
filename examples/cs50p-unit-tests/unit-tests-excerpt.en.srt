@@ -1,0 +1,977 @@
+1
+00:00:00,000 --> 00:00:04,680
+And let me go ahead similarly and
+try to assert that the square of 3
+
+2
+00:00:04,680 --> 00:00:09,580
+equals 9, except if there's an
+assertion error there, in which case,
+
+3
+00:00:09,580 --> 00:00:13,950
+I'm going to print out, more user
+friendly, 3 squared was not 9.
+
+4
+00:00:13,950 --> 00:00:16,500
+So I've taken a step forward,
+but also a step back,
+
+5
+00:00:16,500 --> 00:00:17,760
+because now I have more code.
+
+6
+00:00:17,760 --> 00:00:20,868
+But I have at least introduced
+assertions and exceptions
+
+7
+00:00:20,868 --> 00:00:23,160
+in a manner consistent with
+how we've seen in the past.
+
+8
+00:00:23,160 --> 00:00:27,030
+When something goes wrong, you
+actually see an exception raised.
+
+9
+00:00:27,030 --> 00:00:29,910
+Let me go ahead and run this
+version of the program now instead.
+
+10
+00:00:29,910 --> 00:00:34,380
+Python of test calculator.py,
+crossing my fingers,
+
+11
+00:00:34,380 --> 00:00:36,750
+it's still failed,
+because I'm seeing output.
+
+12
+00:00:36,750 --> 00:00:39,430
+But we're back to at least
+user friendly output.
+
+13
+00:00:39,430 --> 00:00:42,270
+So that's at least
+progress in some way here.
+
+14
+00:00:42,270 --> 00:00:45,668
+But it's, again, more code
+than might have been ideal.
+
+15
+00:00:45,668 --> 00:00:48,210
+And in fact, if we continue this
+further, what if we actually
+
+16
+00:00:48,210 --> 00:00:51,480
+want to add additional
+test cases here as well?
+
+17
+00:00:51,480 --> 00:00:55,560
+It seems like we might end up writing
+way more code than would be ideal.
+
+18
+00:00:55,560 --> 00:00:57,840
+For instance, I'm testing 2 and 3 now.
+
+19
+00:00:57,840 --> 00:01:00,580
+I should probably test some
+negative numbers as well.
+
+20
+00:01:00,580 --> 00:01:03,450
+So why don't I go ahead and add
+in, for instance-- let me go ahead
+
+21
+00:01:03,450 --> 00:01:05,290
+and copy and paste this.
+
+22
+00:01:05,290 --> 00:01:09,360
+Let me try to assert that the
+square root of negative 2 equals
+
+23
+00:01:09,360 --> 00:01:11,558
+equals 4, which should be
+the case mathematically.
+
+24
+00:01:11,558 --> 00:01:13,350
+And if not, let me go
+ahead and change this
+
+25
+00:01:13,350 --> 00:01:15,990
+to say negative 2 squared was not 4.
+
+26
+00:01:15,990 --> 00:01:18,510
+And let me go ahead and
+copy paste this again,
+
+27
+00:01:18,510 --> 00:01:20,860
+test another negative number,
+just for good measure.
+
+28
+00:01:20,860 --> 00:01:24,480
+Let's test the square root of
+negative 3, which should equal 9.
+
+29
+00:01:24,480 --> 00:01:29,910
+But if it doesn't, let's go ahead and
+say that negative 3 squared was not 9.
+
+30
+00:01:29,910 --> 00:01:33,480
+And just to think aloud here, what
+might be another good value to test?
+
+31
+00:01:33,480 --> 00:01:34,470
+I've tried 2.
+
+32
+00:01:34,470 --> 00:01:35,130
+I've tried 3.
+
+33
+00:01:35,130 --> 00:01:35,910
+I've tried negative 2.
+
+34
+00:01:35,910 --> 00:01:36,827
+I've tried negative 3.
+
+35
+00:01:36,827 --> 00:01:38,400
+I can't try infinite numbers.
+
+36
+00:01:38,400 --> 00:01:39,900
+But there's at least
+something that's a little
+
+37
+00:01:39,900 --> 00:01:41,317
+different in between those values.
+
+38
+00:01:41,317 --> 00:01:41,820
+Let's try 0.
+
+39
+00:01:41,820 --> 00:01:45,120
+0 is an interesting case too, just
+in case something might be wrong.
+
+40
+00:01:45,120 --> 00:01:46,320
+And why 0?
+
+41
+00:01:46,320 --> 00:01:48,300
+I'm just going with instincts here.
+
+42
+00:01:48,300 --> 00:01:51,508
+Odds are positive numbers are
+generally going to behave the same.
+
+43
+00:01:51,508 --> 00:01:53,550
+Negative numbers might
+generally behave the same.
+
+44
+00:01:53,550 --> 00:01:55,230
+0 might be a little anomalous.
+
+45
+00:01:55,230 --> 00:01:59,640
+There's no science to it necessarily,
+but rather considering for yourself
+
+46
+00:01:59,640 --> 00:02:03,037
+based on your own experience, what
+are the potential corner cases based
+
+47
+00:02:03,037 --> 00:02:04,620
+on the function you're trying to test?
+
+48
+00:02:04,620 --> 00:02:06,370
+I'm trying to test
+something mathematical,
+
+49
+00:02:06,370 --> 00:02:08,140
+so I want to test representative values.
+
+50
+00:02:08,140 --> 00:02:11,100
+So let me go ahead and paste
+in one more try except block.
+
+51
+00:02:11,100 --> 00:02:14,700
+Let's assert that the
+square of 0 should equal 0.
+
+52
+00:02:14,700 --> 00:02:20,040
+And if not, I'll say something
+explanatory, like 0 squared was not 0.
+
+53
+00:02:20,040 --> 00:02:25,530
+Now if I go ahead and run this, Python
+of test_calculator.py, and hit Enter,
+
+54
+00:02:25,530 --> 00:02:27,360
+now I see multiple errors.
+
+55
+00:02:27,360 --> 00:02:28,470
+And this is interesting.
+
+56
+00:02:28,470 --> 00:02:32,160
+It's a bit of a clue, because
+notice that some, but not all,
+
+57
+00:02:32,160 --> 00:02:33,900
+of these assertions are failing.
+
+58
+00:02:33,900 --> 00:02:38,790
+The 1 for 2 squared is apparently
+OK, as we noted earlier.
+
+59
+00:02:38,790 --> 00:02:42,030
+Recall that 2 squared
+happens to be 2 plus 2.
+
+60
+00:02:42,030 --> 00:02:44,287
+So that bug doesn't
+really throw off our test,
+
+61
+00:02:44,287 --> 00:02:45,870
+but it's a good thing we tested for 3.
+
+62
+00:02:45,870 --> 00:02:48,030
+It's a good thing we tested
+for negative 2 and negative 3,
+
+63
+00:02:48,030 --> 00:02:49,950
+because all of those
+tests caught this error.
+
+64
+00:02:49,950 --> 00:02:55,320
+The 0 test did not notice, because 0
+squared is, of course, 0, but 0 plus 0
+
+65
+00:02:55,320 --> 00:02:55,950
+is 0.
+
+66
+00:02:55,950 --> 00:02:58,710
+So we're getting lucky or
+unlucky there, depending
+
+67
+00:02:58,710 --> 00:03:01,860
+on how you view the glass as
+half full or half empty here.
+
+68
+00:03:01,860 --> 00:03:07,080
+We at least by way of having multiple
+tests caught this mistake somehow.
+
+69
+00:03:07,080 --> 00:03:12,450
+So it would be nice, though, if we
+weren't writing so much darn code here,
+
+70
+00:03:12,450 --> 00:03:13,750
+because notice what I've done.
+
+71
+00:03:13,750 --> 00:03:16,290
+I have try, except, try, except.
+
+72
+00:03:16,290 --> 00:03:17,730
+I have all of these assertions.
+
+73
+00:03:17,730 --> 00:03:19,180
+I have a main function.
+
+74
+00:03:19,180 --> 00:03:22,050
+I have this if conditional
+at the bottom of my file.
+
+75
+00:03:22,050 --> 00:03:25,600
+Honestly, who's going to want
+to write 31 lines of code
+
+76
+00:03:25,600 --> 00:03:28,410
+now just to test a two line function?
+
+77
+00:03:28,410 --> 00:03:30,360
+No one's going to write
+test code like this
+
+78
+00:03:30,360 --> 00:03:34,200
+if we're all writing so much more
+code to do the actual testing.
+
+79
+00:03:34,200 --> 00:03:36,550
+So people have solved this problem.
+
+80
+00:03:36,550 --> 00:03:39,300
+If you are in the habit of testing
+your code a lot, or wanting to,
+
+81
+00:03:39,300 --> 00:03:41,280
+if I'm in the habit of
+wanting to test my code a lot,
+
+82
+00:03:41,280 --> 00:03:43,863
+if everyone else in the real
+world is in this habit of wanting
+
+83
+00:03:43,863 --> 00:03:45,899
+to test their code, why
+don't we create tools
+
+84
+00:03:45,899 --> 00:03:48,270
+that make it a little easier to do so?
+
+85
+00:03:48,270 --> 00:03:50,580
+And in fact, there is
+a mechanism for doing
+
+86
+00:03:50,580 --> 00:03:54,360
+this, whereby we can use a tool
+that's popularly called pytest.
+
+87
+00:03:54,360 --> 00:03:58,500
+So pytest is a third party program
+that you can download and install
+
+88
+00:03:58,500 --> 00:04:03,030
+that will automate the testing of your
+code, so long as you write the tests.
+
+89
+00:04:03,030 --> 00:04:05,730
+But what's nice about
+this library and others
+
+90
+00:04:05,730 --> 00:04:08,160
+like it is that it adopts
+some conventions so
+
+91
+00:04:08,160 --> 00:04:11,900
+that you don't have to write as many
+lines of code yourself manually.
+
+92
+00:04:11,900 --> 00:04:14,670
+They do some of that
+automatically for you.
+
+93
+00:04:14,670 --> 00:04:16,100
+Now this is a third party library.
+
+94
+00:04:16,100 --> 00:04:19,100
+There's other libraries for
+unit tests, so to speak,
+
+95
+00:04:19,100 --> 00:04:21,020
+that is testing units of your code.
+
+96
+00:04:21,020 --> 00:04:22,820
+Some of them come with Python itself.
+
+97
+00:04:22,820 --> 00:04:25,393
+We're proposing that
+we look at pytest today
+
+98
+00:04:25,393 --> 00:04:27,560
+because it's actually a
+little simpler than the unit
+
+99
+00:04:27,560 --> 00:04:29,750
+testing frameworks that
+come with Python itself.
+
+100
+00:04:29,750 --> 00:04:31,340
+And what do we mean by unit testing?
+
+101
+00:04:31,340 --> 00:04:34,490
+Unit testing is just a formal
+way of describing testing
+
+102
+00:04:34,490 --> 00:04:36,877
+individual units of your program.
+
+103
+00:04:36,877 --> 00:04:38,210
+What are those individual units?
+
+104
+00:04:38,210 --> 00:04:39,540
+They're typically functions.
+
+105
+00:04:39,540 --> 00:04:43,940
+So unit tests are typically tests
+for functions that you have written.
+
+106
+00:04:43,940 --> 00:04:46,190
+Now what does this
+mean in practice here.
+
+107
+00:04:46,190 --> 00:04:49,490
+Let me go back to my
+VS code here and let
+
+108
+00:04:49,490 --> 00:04:53,840
+me propose that we simplify my
+test calculator significantly.
+
+109
+00:04:53,840 --> 00:04:59,510
+I'm going to go ahead and delete all
+of these tests, which were accumulating
+
+110
+00:04:59,510 --> 00:05:00,980
+to like 31 lines of code.
+
+111
+00:05:00,980 --> 00:05:05,330
+And let's see if we can distill the
+tests to their essence, using pytest.
+
+112
+00:05:05,330 --> 00:05:08,930
+From my same calculator program,
+let me still import square.
+
+113
+00:05:08,930 --> 00:05:10,850
+So I do still need that
+line of code so that I
+
+114
+00:05:10,850 --> 00:05:12,560
+can test that's specific function.
+
+115
+00:05:12,560 --> 00:05:15,590
+Now I'm going to go ahead and define
+a function, just like I did before,
+
+116
+00:05:15,590 --> 00:05:16,380
+as follows.
+
+117
+00:05:16,380 --> 00:05:19,010
+I'm going to define a function
+called test square, again
+
+118
+00:05:19,010 --> 00:05:22,940
+by convention, test underscore and the
+name of the function you want to test,
+
+119
+00:05:22,940 --> 00:05:24,537
+though it doesn't have to be that way.
+
+120
+00:05:24,537 --> 00:05:26,870
+And now I'm going to go ahead
+and make a few assertions.
+
+121
+00:05:26,870 --> 00:05:29,930
+I'm going to assert that the
+square of 2 should equal 4.
+
+122
+00:05:29,930 --> 00:05:33,890
+I'm going to assert that the
+square of 3 should equal 9.
+
+123
+00:05:33,890 --> 00:05:38,330
+I'm going to assert that the square
+of negative 2 should equal 4.
+
+124
+00:05:38,330 --> 00:05:42,830
+And I'm going to assert that the
+square of negative 3 should equal 9.
+
+125
+00:05:42,830 --> 00:05:47,570
+And lastly for now I'm going to assert
+that the square of 0 should equal 0.
+
+126
+00:05:47,570 --> 00:05:51,440
+So I'm still using the assert
+keyword, as I introduced earlier.
+
+127
+00:05:51,440 --> 00:05:53,870
+And even though it was a
+little tedious to type those,
+
+128
+00:05:53,870 --> 00:05:55,490
+it's only eight lines of code now.
+
+129
+00:05:55,490 --> 00:05:57,020
+And they're so easy to type.
+
+130
+00:05:57,020 --> 00:05:59,330
+It's not try and except and all of this.
+
+131
+00:05:59,330 --> 00:06:02,990
+Wouldn't it be nice if
+something else, someone else,
+
+132
+00:06:02,990 --> 00:06:08,510
+handled the try, the except, the
+printing, all of the standardization
+
+133
+00:06:08,510 --> 00:06:09,980
+of actually running these tests?
+
+134
+00:06:09,980 --> 00:06:12,950
+And that's where, indeed,
+pytest comes into play.
+
+135
+00:06:12,950 --> 00:06:16,760
+Per the documentation for pytest,
+which can itself be installed with pip
+
+136
+00:06:16,760 --> 00:06:20,750
+install pytest, which we've used to
+install other libraries in the past,
+
+137
+00:06:20,750 --> 00:06:24,560
+you can look at the documentation
+here for all of its formal usage.
+
+138
+00:06:24,560 --> 00:06:28,340
+But fortunately, pytest is pretty user
+friendly, as testing frameworks go,
+
+139
+00:06:28,340 --> 00:06:32,240
+and it actually allows us to dive right
+in by just running pytest on the code
+
+140
+00:06:32,240 --> 00:06:33,090
+that we've written.
+
+141
+00:06:33,090 --> 00:06:36,890
+So if I go back to VS Code here and
+look at my test_calculator.py, which,
+
+142
+00:06:36,890 --> 00:06:40,790
+notice, has no main function
+anymore-- it has no conditional.
+
+143
+00:06:40,790 --> 00:06:42,020
+It has no tries.
+
+144
+00:06:42,020 --> 00:06:43,040
+It has no excepts.
+
+145
+00:06:43,040 --> 00:06:44,030
+It has no prints.
+
+146
+00:06:44,030 --> 00:06:47,900
+It just has my few assertions--
+pytest and other libraries
+
+147
+00:06:47,900 --> 00:06:51,470
+like it are going to automate the
+process of running these tests for me
+
+148
+00:06:51,470 --> 00:06:56,900
+and informing me on the screen whether
+or not any of those tests failed.
+
+149
+00:06:56,900 --> 00:06:58,272
+So let me go ahead and do this.
+
+150
+00:06:58,272 --> 00:07:00,980
+I'm going to go ahead and increase
+the size of my terminal window
+
+151
+00:07:00,980 --> 00:07:03,147
+for a moment, just so we
+can see more on the screen.
+
+152
+00:07:03,147 --> 00:07:05,750
+And I'm going to run not
+python, as I've been doing.
+
+153
+00:07:05,750 --> 00:07:09,200
+I'm going to run pytest, which,
+again, is this third party
+
+154
+00:07:09,200 --> 00:07:11,690
+tool for running tests in your code.
+
+155
+00:07:11,690 --> 00:07:16,460
+I'm going to run pytest of
+test_calculator, so that same file.
+
+156
+00:07:16,460 --> 00:07:19,070
+I'm going to cross my fingers
+as always and hit Enter,
+
+157
+00:07:19,070 --> 00:07:22,620
+and we'll see that something has failed.
+
+158
+00:07:22,620 --> 00:07:24,920
+Now admittedly, even
+though I do think you'll
+
+159
+00:07:24,920 --> 00:07:27,870
+find that pytest is
+relatively simple to use,
+
+160
+00:07:27,870 --> 00:07:32,070
+it's output, at least at first glance,
+is not necessarily super user friendly.
+
+161
+00:07:32,070 --> 00:07:33,530
+So what are we seeing here?
+
+162
+00:07:33,530 --> 00:07:38,240
+Notice at the very top of my window is
+the command that I ran after my prompt.
+
+163
+00:07:38,240 --> 00:07:42,050
+Right below that is a single
+F in red, which means fail,
+
+164
+00:07:42,050 --> 00:07:43,760
+so not very encouraging.
+
+165
+00:07:43,760 --> 00:07:47,180
+I tried really hard here, but
+fail is my grade on this program.
+
+166
+00:07:47,180 --> 00:07:49,040
+But let's see exactly what happened.
+
+167
+00:07:49,040 --> 00:07:52,110
+If I look at this excerpt
+here under failures,
+
+168
+00:07:52,110 --> 00:07:54,980
+you'll see that test square
+is the function that failed.
+
+169
+00:07:54,980 --> 00:07:57,230
+That makes sense, because
+that's the only one I wrote.
+
+170
+00:07:57,230 --> 00:08:01,970
+And you'll see here somewhat arcane
+output describing what the error was.
+
+171
+00:08:01,970 --> 00:08:05,510
+So what you're seeing here is the
+first line of output equals equals 4,
+
+172
+00:08:05,510 --> 00:08:06,110
+which is fine.
+
+173
+00:08:06,110 --> 00:08:08,810
+There's no red error message
+below that, so that one's OK.
+
+174
+00:08:08,810 --> 00:08:13,220
+But this line of code here assert
+that square of 3 equals equals 9,
+
+175
+00:08:13,220 --> 00:08:17,460
+pytest did not like that assertion,
+because it didn't end up being true.
+
+176
+00:08:17,460 --> 00:08:21,060
+In fact, per the red E at
+the start of this line,
+
+177
+00:08:21,060 --> 00:08:26,930
+you'll see that I'm effectively trying
+to assert that 6 equals equals 9.
+
+178
+00:08:26,930 --> 00:08:28,860
+Now, where did the 6 come from?
+
+179
+00:08:28,860 --> 00:08:33,500
+Wait a minute, if my test involves this,
+notice that where 6 equals square of 3,
+
+180
+00:08:33,500 --> 00:08:37,940
+this is saying that because I've
+called square, passing in a value of 3,
+
+181
+00:08:37,940 --> 00:08:40,370
+it turns out it's return value is 6.
+
+182
+00:08:40,370 --> 00:08:44,270
+And of course, mathematically,
+6 does not equal equal 9.
+
+183
+00:08:44,270 --> 00:08:46,340
+So that's why this is failing.
+
+184
+00:08:46,340 --> 00:08:49,820
+Now, pytest is not as user
+friendly as telling you
+
+185
+00:08:49,820 --> 00:08:53,330
+exactly why the bug is
+there or how to fix it.
+
+186
+00:08:53,330 --> 00:08:56,420
+This is really just a clue
+to you what must be wrong.
+
+187
+00:08:56,420 --> 00:08:59,600
+What you're seeing here is a
+clue that the first test passed,
+
+188
+00:08:59,600 --> 00:09:03,440
+because there's no red error below that
+line of code, but this test failed.
+
+189
+00:09:03,440 --> 00:09:08,870
+Somehow or other, your square
+function is returning 6
+
+190
+00:09:08,870 --> 00:09:11,420
+when passed in 3 instead of 9.
+
+191
+00:09:11,420 --> 00:09:13,760
+So at this point, you sort
+of put your detective hat on,
+
+192
+00:09:13,760 --> 00:09:16,070
+you go back to your
+actual code, and you think
+
+193
+00:09:16,070 --> 00:09:18,920
+about in calculator.py,
+how in the world is
+
+194
+00:09:18,920 --> 00:09:23,960
+line 7 of my square function
+returning 6 instead of 9.
+
+195
+00:09:23,960 --> 00:09:25,960
+And at this point,
+odds are the light bulb
+
+196
+00:09:25,960 --> 00:09:27,710
+would go off above
+your head proverbially,
+
+197
+00:09:27,710 --> 00:09:31,970
+and you would see, I'm using
+addition, instead of multiplication.
+
+198
+00:09:31,970 --> 00:09:34,220
+But what pytest has
+done for us is automate
+
+199
+00:09:34,220 --> 00:09:37,190
+the process of at least
+pointing out that error for us.
+
+200
+00:09:37,190 --> 00:09:39,727
+And if I now go in and fix
+this-- let me go ahead,
+
+201
+00:09:39,727 --> 00:09:41,060
+and the light bulb has gone off.
+
+202
+00:09:41,060 --> 00:09:44,900
+I change the plus to a multiply.
+
+203
+00:09:44,900 --> 00:09:47,240
+Now I'm going to go ahead,
+and after clearing my screen,
+
+204
+00:09:47,240 --> 00:09:51,710
+I'm going to run not Python, but
+pytest of test_calculator.py,
+
+205
+00:09:51,710 --> 00:09:52,970
+crossing my fingers again.
+
+206
+00:09:52,970 --> 00:09:54,380
+And now it's green.
+
+207
+00:09:54,380 --> 00:09:58,340
+And I see just a dot, which indicates
+that my one and only test passed.
+
+208
+00:09:58,340 --> 00:10:03,660
+I'm good, 100% success with my
+test now after fixing that bug.

@@ -1,4 +1,6 @@
 <script setup>
+import EvidenceImages from '../components/EvidenceImages.vue'
+import { originLabel } from '../utils/replayEvidence'
 import { computed, ref } from 'vue'
 import { useCourseStore } from '../composables/useCourseStore'
 import { usePlatform } from '../composables/usePlatform'
@@ -50,7 +52,11 @@ const format = (due) => new Date(due).toLocaleString('zh-CN', { timeZone: 'Asia/
       <div class="stack"><article v-for="item in tasks" :key="item.id" class="task" :class="{ done: item.done }">
         <input type="checkbox" :checked="item.done" :disabled="saving.includes(item.id)" :aria-label="`完成学习任务：${item.title}`" @change="changeTask(item, $event.target.checked)" />
         <div><span class="badge pine">{{ item.done ? '已完成复习' : '已确认 · 待复习' }}</span><h3>{{ item.title }}</h3><p class="meta">{{ courseName(item.courseId) }} · {{ item.sourceTitle }} · 摘要 v{{ item.version }}</p>
-          <details><summary>查看已确认知识点和引用</summary><article v-for="chapter in item.chapters" :key="chapter.id"><h4>{{ chapter.title }}</h4><p class="source-content">{{ chapter.summary }}</p><p v-for="cue in chapter.citations" :key="cue.id" class="meta">{{ cue.start }}–{{ cue.end }} 秒：{{ cue.text }}</p></article></details>
+          <details><summary>查看已确认知识点和引用</summary><article v-for="chapter in item.chapters" :key="chapter.id">
+            <h4>{{ chapter.title }}</h4><p class="source-content">{{ chapter.summary }}</p>
+            <EvidenceImages :citations="chapter.citations" :replay-id="item.replayId" :sources="item.sourceRecords" />
+            <p v-for="cue in chapter.citations" :key="cue.id" class="meta">{{ originLabel(cue, item.sourceRecords) }}{{ cue.start }}–{{ cue.end }} 秒 · {{ cue.text }}</p>
+          </article></details>
           <button class="cite" @click="push(`/replay?id=${item.replayId}&version=${item.version}`)">返回确认时的回放摘要 →</button>
         </div>
       </article><p v-if="!tasks.length" class="empty">{{ taskFilter === 'done' ? '还没有已完成的复习任务。' : '暂无符合条件的学习任务。在回放页核对摘要后，可确认加入看板。' }}</p></div>

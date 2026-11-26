@@ -20,6 +20,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Package clean Windows app with offline speech and public demo
+        if: runner.os == 'Windows'
+        run: python tools/package_release.py --with-speech --output keji-windows-x64.zip
+      - name: Publish downloadable Windows package
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: keji-windows-x64
+          path: keji-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
   browser-flow:
     runs-on: ubuntu-latest
     steps:

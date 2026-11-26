@@ -1,28 +1,28 @@
 {
   "course": {
-    "id": "pku-se",
-    "name": "软件工程"
+    "id": "example-software-engineering",
+    "name": "软件工程演示课程（合成示例）"
   },
   "materials": [
     {
-      "title": "第二阶段分析设计与演示要求",
+      "title": "示例迭代说明",
       "category": "课程说明",
-      "content": "选择两个核心功能开展面向对象分析设计，提供必要图示；展示至少一个已实现的核心功能、项目进度及Git应用情况。",
+      "content": "此合成资料用于演示预览、导入、检索和查看来源。再次导入同一份资料可以观察去重结果。",
       "source": {
-        "title": "2026秋季软件工程课程实践说明",
-        "url": "https://course.pku.edu.cn/webapps/blackboard/content/listContent.jsp?course_id=_104129_1&content_id=_1698710_1&mode=reset",
-        "locator": "第12–13页：第二阶段"
+        "title": "合成课程公告",
+        "url": "https://example.org/keji/iteration",
+        "locator": "演示公告第一段"
       }
     }
   ],
   "deadlines": [
     {
-      "title": "第二阶段文档提交",
-      "due": "2026-11-19T23:59:00+08:00",
+      "title": "示例迭代验收",
+      "due": "2026-11-20T18:00:00+08:00",
       "source": {
-        "title": "2026秋季软件工程课程实践说明",
-        "url": "https://course.pku.edu.cn/webapps/blackboard/content/listContent.jsp?course_id=_104129_1&content_id=_1698710_1&mode=reset",
-        "locator": "第12–13页：第二阶段"
+        "title": "合成验收安排",
+        "url": "https://example.org/keji/iteration",
+        "locator": "演示公告第二段"
       }
     }
   ]

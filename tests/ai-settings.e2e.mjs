@@ -125,11 +125,26 @@ try {
   await check('disable clears saved key and restores offline-only choice', async () => {
     await page.getByRole('button', { name: '停用 AI 并清除本机配置', exact: true }).click()
     await page.getByText('AI 已停用，本机保存的密钥已清除', { exact: false }).waitFor()
-    assert.equal((await get('/api/capabilities')).aiConfigured, false)
     assert.ok(!(await readFile(path.join(work, 'ai-config.json'), 'utf8')).includes('e2e-fake-key'))
-    await page.getByRole('button', { name: '前往回放整理 →' }).click()
-    assert.equal(await page.getByLabel('整理方式').locator('option').count(), 1)
+    // Hold the real detail request until navigation has finished, reproducing the PR race on every runner.
+    const detailPath = /\/api\/replays\/[0-9a-f]{24}$/
+    let releaseDetail
+    const gate = new Promise(resolve => { releaseDetail = resolve })
+    await page.route(detailPath, async route => { await gate; await route.continue() })
+    try {
+      const [capabilities] = await Promise.all([
+        page.waitForResponse(`${base}/api/capabilities`),
+        page.waitForRequest(detailPath),
+        page.getByRole('button', { name: '前往回放整理 →' }).click(),
+      ])
+      assert.equal((await capabilities.json()).aiConfigured, false)
+      await page.getByRole('heading', { name: '整理回放与复习任务' }).waitFor()
+    } finally { releaseDetail() }
     await page.getByText('需求与验收', { exact: true }).waitFor()
+    await page.unroute(detailPath)
+    const method = page.getByLabel('整理方式', { exact: true })
+    assert.equal(await method.inputValue(), 'local')
+    assert.deepEqual(await method.locator('option').allTextContents(), ['本地原文摘录'])
   })
   await check('settings tutorial on narrow screen and no browser exceptions', async () => {
     await page.getByRole('button', { name: '配置 AI 服务 →' }).click()

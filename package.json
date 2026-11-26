@@ -11,7 +11,7 @@
     "start": "node tools/python.mjs server/app.py",
     "test": "node tools/test.mjs",
     "test:parser": "node --test tests/blackboard-parser.test.mjs",
-    "test:e2e": "node tests/replay.e2e.mjs && node tests/ai-settings.e2e.mjs"
+    "test:e2e": "node tests/replay.e2e.mjs && node tests/ai-settings.e2e.mjs && node tests/video.e2e.mjs"
   },
   "dependencies": {
     "vue": "^3.5.13"

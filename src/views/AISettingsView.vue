@@ -56,7 +56,8 @@ onMounted(reload)
   <main class="page ai-settings-page">
     <p class="kicker">课迹 · 模型连接</p>
     <h1>AI 服务设置</h1>
-    <p class="lead">连接你选择的模型服务，把课堂字幕整理成可核对的章节与知识点。</p>
+    <p class="lead">连接模型，用字幕、视频画面或两者生成带引用的知识点。语音转字幕在本机运行。</p>
+    <p><a class="cite" href="/guide/replay" @click.prevent="push('/guide/replay')">多模态使用教程与有声示例 →</a></p>
     <div class="ai-status note" role="status">
       <strong>{{ settings?.enabled ? 'AI 已配置' : '本地原文摘录可用' }}</strong>
       <span>配置来源：{{ sourceLabel }}</span>
@@ -120,10 +121,10 @@ onMounted(reload)
       <aside class="card ai-help" aria-label="AI 使用教程">
         <h2>从连接到学习任务</h2>
         <ol>
-          <li><strong>准备连接信息</strong><p>在模型服务控制台获取 API 地址、API Key 和文本对话模型 ID。网页会员与 API 额度通常分别管理，以服务商说明为准。</p></li>
+          <li><strong>准备连接信息</strong><p>在模型服务控制台获取 API 地址、API Key 和模型 ID。整理视频画面时选择支持多图输入的模型。</p></li>
           <li><strong>填写、测试、保存</strong><p>左侧输入信息，点击“测试连接与摘要”。看到摘要与测试原文后，点击“保存并启用”。</p></li>
-          <li><strong>导入课程字幕</strong><p>回放整理中选择课程，导入 UTF-8 的 SRT 或 VTT，校验预览后保存。没有字幕时先在外部完成转写。</p></li>
-          <li><strong>选择 AI 摘要</strong><p>整理方式切换为“AI 摘要”后生成。当前字幕文本会发送到配置的服务；生成失败可查看原因并手动重试。</p></li>
+          <li><strong>准备字幕和画面</strong><p>在回放整理中勾「字幕」，可导入 SRT/VTT，或把「字幕来源」切换为「从视频声音生成字幕」。同时勾「视频画面」可选择时段、间隔与张数。</p></li>
+          <li><strong>选择整理方式</strong><p>在已导入的回放中选「AI 字幕整理」「AI 视频画面整理」或「AI 画面与字幕联合整理」，再点「生成摘要」。旧回放可通过「为这条回放添加字幕」补上语音内容。</p></li>
           <li><strong>核对并确认</strong><p>点击时间引用核对原文，必要时编辑为新版本。选择知识点并确认加入学习任务，之后可在看板勾选。</p></li>
         </ol>
         <button type="button" class="primary" @click="push('/replay')">前往回放整理 →</button>
@@ -140,8 +141,8 @@ onMounted(reload)
         </details>
         <details>
           <summary>本阶段支持哪些 AI 功能？</summary>
-          <p>支持基于字幕的章节与知识点摘要、引用定位、人工编辑和学习任务确认。单次输入最多 60000 个 JSON 字符；过长字幕请拆分课次。</p>
-          <p>自动音视频转写、作业辅导生成、备考生成仍属后续迭代。本地原文摘录随时可用，不需要 API Key。</p>
+          <p>可以合并回放、选择整理来源。每段视频的取样上限可设为 1 至 24 张，默认 12 张。引用画面的知识点会显示原图和时间。</p>
+          <p>完整运行包内置本机语音识别。转写和本地原文摘录无需 API Key。作业辅导和备考保留为原型。</p>
         </details>
       </aside>
     </div>

@@ -5,6 +5,7 @@ import json
 import re
 
 from server.domain import ValidationError, source_of, text
+from server.video_frames import parse_frames, validate_sampling
 
 MAX_SUBTITLE_BYTES = 5 * 1024 * 1024
 MAX_CUES = 10000
@@ -26,7 +27,7 @@ def parse_subtitles(content, filename):
     if len(content.encode('utf-8')) > MAX_SUBTITLE_BYTES:
         raise ValidationError('字幕文件不能超过 5 MiB')
     if not filename.lower().endswith(('.srt', '.vtt')):
-        raise ValidationError('请上传 UTF-8 编码的 SRT 或 VTT 字幕；音视频转写尚未接入')
+        raise ValidationError('请选择 UTF-8 编码的 SRT 或 VTT 字幕。对于视频文件，请在字幕来源选择“从视频声音生成字幕”。')
     normalized = content.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n').strip()
     blocks = re.split(r'\n[ \t]*\n', normalized)
     vtt = filename.lower().endswith('.vtt')
@@ -59,22 +60,46 @@ def parse_subtitles(content, filename):
     return cues
 
 
-def parse_replay(body):
+def captions_in_range(captions, sampling):
+    if not sampling:
+        return captions
+    selected = [cue for cue in captions if cue['end'] > sampling['start'] and cue['start'] < sampling['end']]
+    if not selected:
+        raise ValidationError('所选时段没有重叠字幕，请调整范围或只选择视频画面')
+    return selected
+
+
+def parse_replay(body, *, caption_range=None):
     if not isinstance(body, dict):
         raise ValidationError('回放导入必须为 JSON 对象')
     course_id = text(body, 'courseId', 80)
     title = text(body, 'title', 200)
     filename = text(body, 'filename', 200).replace('\\', '/').split('/')[-1]
-    cues = parse_subtitles(body.get('content'), filename)
     duration = body.get('durationSeconds')
+    video = body.get('sourceKind') == 'video'
+    frames, hashes, sampling = {}, [], None
+    if video:
+        frames, cues, hashes = parse_frames(body.get('frames'), duration)
+        if 'sampling' in body:
+            sampling = validate_sampling(body['sampling'], duration, cues)
+        if body.get('content'):
+            captions = parse_subtitles(body['content'], text(body, 'captionFilename', 200))
+            cues = sorted(cues + captions_in_range(captions, sampling), key=lambda c: c['start'])
+    else:
+        cues = captions_in_range(parse_subtitles(body.get('content'), filename), caption_range)
     last = max(cue['end'] for cue in cues)
     if duration is not None and (type(duration) not in (int, float) or not last <= duration <= 86400):
         raise ValidationError('回放时长必须不少于最后字幕结束时间，且不超过 24 小时')
     source_url = text(body, 'sourceUrl', 2000, optional=True)
     if source_url:
         source_url = source_of({'source': {'title': title, 'url': source_url}})['url']
-    encoded = json.dumps([course_id, cues], ensure_ascii=False, sort_keys=True)
+    identity = [course_id, cues, hashes, duration, filename] if video else [course_id, cues]
+    if sampling:
+        identity.append(sampling)
+    encoded = json.dumps(identity, ensure_ascii=False, sort_keys=True)
     replay_id = hashlib.sha256(encoded.encode()).hexdigest()[:24]
-    return {'id': replay_id, 'courseId': course_id, 'title': title, 'filename': filename,
+    return {**({'sourceKind': 'video', '_frames': frames} if video else {}),
+            **({'sampling': sampling} if sampling else {}),
+            'id': replay_id, 'courseId': course_id, 'title': title, 'filename': filename,
             'sourceUrl': source_url, 'duration': duration or last,
             'durationFromSubtitles': duration is None, 'cues': cues}

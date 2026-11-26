@@ -40,11 +40,13 @@ sequenceDiagram
 |POST|`/api/settings/ai/test`|测试表单配置，用合成字幕验证模型生成与引用；不保存；最多 20 秒|
 |POST|`/api/settings/ai/models`|请求配置地址下的 `/models`；可不填模型；不保存|
 |POST|`/api/courses`|`{id,name}`；同名同 ID 幂等；已有 ID 不允许在此改名|
-|POST|`/api/replays/preview`|字幕导入对象；只校验，返回段数、覆盖时长、前五段，不落库|
+|POST|`/api/replays/preview`|校验字幕或采样画面，返回来源条数、时长和前五条预览|
 |POST|`/api/replays`|同一对象；返回 `{id,duplicate,cueCount}`；新建 201，重复 200|
 |GET|`/api/replays`|简要回放清单，不包含字幕正文|
 |GET|`/api/replays/:id`|字幕、最新摘要、版本元数据、最后任务与已确认任务 ID|
-|POST|`/api/replays/:id/jobs`|`{provider:"local"或"ai"}`；202 返回任务；执行中的同一目标复用|
+|POST|`/api/replays/merge`|`{replayIds,courseId,title?}` 将至少两条记录联合保存。相同课程和同一组原始记录返回同一个 ID|
+|GET|`/api/replays/:id/frames/:frameId`|返回引用的原始 JPEG。合并记录也支持使用合并后分配的画面 ID|
+|POST|`/api/replays/:id/jobs`|`{provider,modalities?}`。来源为 `frame`、`subtitle` 的非空子集，省略时使用全部。相同请求复用运行中的任务，改变来源或方式返回 409|
 |GET|`/api/jobs/:id`|`queued/running/succeeded/failed`、错误码、结果版本|
 |GET|`/api/replays/:id/versions/:version`|历史摘要及当时的引用|
 |PATCH|`/api/replays/:id/summary`|`{baseVersion,chapters}`；新建人工编辑版本，旧版本冲突返回 409|
@@ -54,7 +56,15 @@ sequenceDiagram
 
 导入对象：`courseId`、`title`、`filename`、`content` 必填；`sourceUrl`、`durationSeconds` 可选。必须先有课程。字幕限 UTF-8、5 MiB、10000 段、单段 10000 字、时间递增且在 24 小时内；给出媒体总时长时，所有字幕必须位于该时长内。不填总时长时显示“字幕覆盖到”，不冒称真实视频时长。
 
-模型返回仅要求 `chapters:[{title,summary,cueIds}]`，1–12 章，每章 1–20 个有效字幕 ID。服务端忽略模型给出的时间与引用原文，重新从本讲字幕解析。未知来源会导致本次任务失败；旧版本不变。该校验保证引用定位有效，不能自动证明模型概括的语义真实性。
+视频导入使用 `sourceKind: "video"`、实际时长 `durationSeconds` 以及 `frames: [{time,jpeg}]`。每条视频允许 1 至 24 张 JPEG。可带 `sampling: {mode,start,end,limit,interval?}`，时间单位为秒，范围左闭右开。`uniform` 为均匀取样，`interval` 为固定间隔。附带字幕时填写 `captionFilename` 与 `content`，只收入与所选时段重叠的原始字幕。
+
+模型返回 `chapters:[{title,summary,cueIds,pointKey?}]`，1 至 12 个知识点，每点可引用 1 至 20 条实际输入。`pointKey` 表示语义相同的具体结论。服务端合并等价点的互补描述与引用，并从本次所选来源解析原文、图片和时间。联合回放的每条引用另含 `sourceReplayId` 与 `sourceCueId`，实际图片由原记录保存。新版本记录 `modalities`，人工编辑沿用原版本选材。模型返回未知或未选来源时，本次任务失败。
+
+### 语音转字幕与补充来源
+
+- `GET /api/speech` 返回 `ready`、引擎名与每段上限秒数。`GET /api/capabilities` 中 `audioTranscription` 随本地语音组件的可用性变化。
+- `POST /api/speech/transcribe?language=zh` 接收 `Content-Type: audio/wav` 的单声道 16 kHz、16 位 PCM，单次最多 60 秒。可选语言为 `zh/en/ja/ko/auto`，省略时自动检测。返回 `{"cues":[{"start":0.0,"end":1.2,"text":"…"}]}`，时间相对本次片段，静音返回空数组。浏览器按选段加回原时间偏移。音频临时文件在请求结束后清理，结果经用户确认后才写入回放。引擎不可用或正在处理另一条语音请求时返回 503。
+- `POST /api/replays/{id}/captions` 接收 `{filename,content}`，为原始画面回放补充带时间的 SRT/VTT。按原选段筛选字幕，在同一事务中保存字幕记录并建立联合回放。首次返回 201，同内容重试返回已有联合回放和 200。
 
 ### AI 配置对象与生效规则
 
@@ -79,4 +89,4 @@ sequenceDiagram
 - [OpenAI Chat API 官方参考](https://developers.openai.com/api/reference/resources/chat)：兼容消息及 JSON 输出接口。
 - [MDN WebVTT 格式](https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_Format)：时间行、标识、NOTE 与样式块。
 
-本次没有复用 AutoPku 或其他第三方回放代码；SRT/VTT 解析、本地摘录和适配器为项目内实现，不把外部项目调研写成已集成转写服务。
+语音转写通过本机 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) 运行 [多语言 Whisper base 模型](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base-q5_1.bin)。运行包包含对应许可证。
